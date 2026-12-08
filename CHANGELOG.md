@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.24.0](https://github.com/GoogleCloudPlatform/evalbench/compare/v1.23.0...v1.24.0) (2026-12-08)
+
+
+### Features
+
+* **container:** manage worker pools on the server and accept boolean containerization ([3d0d996](https://github.com/GoogleCloudPlatform/evalbench/commit/3d0d996e985fcab1ec8901e72de89578f1da74d6))
+* **container:** manage worker pools on the server and accept boolean containerization ([380112e](https://github.com/GoogleCloudPlatform/evalbench/commit/380112e2f4c64a94b6eefdb3f62da0be13503b22))
+* **viewer:** show the min, median, and max of the numeric metrics ([#745](https://github.com/GoogleCloudPlatform/evalbench/issues/745)) ([0d3ab33](https://github.com/GoogleCloudPlatform/evalbench/commit/0d3ab3336effd71ce44634412d5b3c06507e926d))
+
+
+### Bug Fixes
+
+* **ci:** remove pull_request_target trigger to satisfy zizmor scan ([cbfde31](https://github.com/GoogleCloudPlatform/evalbench/commit/cbfde311fcb954d62378f729a0a8c303547b786d))
+* **deps:** remove the unused pyOpenSSL pin and update packages with advisories ([#747](https://github.com/GoogleCloudPlatform/evalbench/issues/747)) ([624c8e7](https://github.com/GoogleCloudPlatform/evalbench/commit/624c8e7b833e19984f9eea4710589a2dad9baae6))
+* **reporting:** skip hardlinks and validate blob_name in GCS artifact uploads ([2b61741](https://github.com/GoogleCloudPlatform/evalbench/commit/2b617410707d223a09e63de591dd67a458cabe5a))
+* **reporting:** skip hardlinks and validate blob_name in GCS artifact uploads ([0a7b20c](https://github.com/GoogleCloudPlatform/evalbench/commit/0a7b20c7ec170ac0f1a9af6dcb628a7d3b158175))
+* **scorers:** prevent SKILL.md symlink leaks and FIFO hangs in SkillsBestPractices ([69afb32](https://github.com/GoogleCloudPlatform/evalbench/commit/69afb3296967c912ebaa37640b211b6e00bfdd53))
+* **scorers:** prevent SKILL.md symlink leaks and FIFO hangs in SkillsBestPractices ([a55ee91](https://github.com/GoogleCloudPlatform/evalbench/commit/a55ee91fbfcdc38bf7682ed225388eb3952a473f))
+
 ## [1.23.0](https://github.com/GoogleCloudPlatform/evalbench/compare/v1.22.0...v1.23.0) (2026-12-08)
 
 
