@@ -1,0 +1,97 @@
+############################################################
+### Dataset / Eval Items
+############################################################
+dataset_config: datasets/claude-code-tools/claude-code.evalset.json
+dataset_format: agent-format
+
+orchestrator: agent
+model_config: datasets/model_configs/claude_code_model.yaml
+simulated_user_model_config: datasets/model_configs/gemini_2.5_pro_model.yaml
+
+############################################################
+### Containerized Execution
+############################################################
+# Runs each scenario in its own short-lived Kubernetes Job on dedicated GKE
+# worker node pools instead of as a subprocess inside the eval server pod.
+# Create the worker pools, RBAC, and `evalbench-case-ksa` first:
+#
+#   PROJECT=<gcp-project> CLUSTER=<gke-cluster> LOCATION=<zone-or-region> \
+#     CASE_GSA=<case-gsa>@<gcp-project>.iam.gserviceaccount.com \
+#     evalbench_service/k8s/worker_pools.sh create
+#
+# Only run-level keys may appear here when submitting to the eval server;
+# cluster-owned settings (image, namespace, service_account, secrets,
+# inherit_env, node_selector) come from the server deployment.
+# See docs/containerized_evals.md.
+containerization:
+  enabled: true
+
+  # Pool names created by worker_pools.sh. Cases are spread round-robin; a
+  # saturated pool is skipped rather than blocking.
+  worker_pools:
+    - evalbench-worker-pool-1
+    - evalbench-worker-pool-2
+
+  # Concurrent cases per pool (shared across all active runs on the server).
+  max_concurrent_per_pool: 8
+
+  # Per-case container resources. Equal memory request and limit prevents a
+  # case from bursting and OOM-killing neighbours on the same node.
+  resources:
+    requests:
+      cpu: "1"
+      memory: "4Gi"
+    limits:
+      cpu: "4"
+      memory: "4Gi"
+
+  # Extra non-secret env vars for the case pod. The server automatically
+  # forwards EVAL_GCP_PROJECT_ID, EVAL_GCP_PROJECT_REGION,
+  # GOOGLE_CLOUD_PROJECT, and GOOGLE_CLOUD_LOCATION when set.
+  env: {}
+
+  # Kubernetes Job activeDeadlineSeconds (defaults to eval_case_timeout + 10m).
+  job_timeout: 45m
+  # Keep failed Jobs briefly (ttl_seconds_after_finished, default 900s) for
+  # `kubectl describe` / `kubectl logs`; successful Jobs are deleted right away.
+  keep_failed_jobs: true
+
+# Per-case timeout enforced inside the case container.
+eval_case_timeout: 30m
+
+# Ignored while containerization is enabled (one case per container); kept so
+# switching `containerization.enabled: false` still runs cleanly in-process.
+runners:
+  agent_runners: 1
+
+############################################################
+### Scorer Related Configs
+############################################################
+scorers:
+  trajectory_matcher: {}
+  goal_completion:
+    model_config: datasets/model_configs/gemini_2.5_pro_model.yaml
+  behavioral_metrics:
+    model_config: datasets/model_configs/gemini_2.5_pro_model.yaml
+  parameter_analysis:
+    model_config: datasets/model_configs/gemini_2.5_pro_model.yaml
+  turn_count: {}
+  agent_steps: {}
+  end_to_end_latency: {}
+  tool_call_latency: {}
+  token_consumption: {}
+  tokens_processed: {}
+  effective_billed_tokens: {}
+
+############################################################
+### Reporting Related Configs
+############################################################
+reporting:
+  csv:
+    output_directory: 'results'
+  # Optional: each case pod zips and uploads its own sandbox home to
+  # gs://<bucket>/<path_prefix>/<job_id>/<case_id>.zip before exiting.
+  # Grant CASE_GSA create-only object writes on a dedicated bucket/prefix.
+  # gcs_artifacts:
+  #   bucket: '<your-sandbox-artifacts-bucket>'
+  #   path_prefix: 'sandbox-artifacts'

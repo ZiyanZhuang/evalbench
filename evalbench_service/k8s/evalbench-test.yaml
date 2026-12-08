@@ -37,6 +37,10 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.namespace
+        # Identifies this container for self-image digest pinning if sidecars
+        # are injected into the pod.
+        - name: EVALBENCH_SERVER_CONTAINER
+          value: evalbench-test-eval
         imagePullPolicy: Always
         name: evalbench-test-eval
         # go/gke-shipshape
